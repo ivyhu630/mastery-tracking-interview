@@ -1,16 +1,49 @@
-"use client";
+'use client';
 
-import { useEffect, useState, use } from "react";
-import "./dashboard.css";
+import { useEffect, useState, use } from 'react';
+import { RefreshCcw, Sparkles } from 'lucide-react';
+import './dashboard.css';
+import { deriveSessionFocus } from '@/lib/lesson-plan-utils';
+import { formatDate } from '@/lib/utils';
+import { EVIDENCE_THRESHOLD, API_ENDPOINTS } from '@/lib/constants';
+import { TutorCheatSheet } from './TutorCheatSheet';
 import type {
   LatestMasteryReport,
   DetailedMasteryReport,
   SubSkillSnapshot,
-} from "@/lib/types";
+} from '@/lib/types';
 
 interface DashboardData {
   latest: LatestMasteryReport;
   detailed: DetailedMasteryReport;
+}
+
+interface CollapsibleSectionProps {
+  title: string;
+  children: React.ReactNode;
+  defaultExpanded?: boolean;
+}
+
+function CollapsibleSection({
+  title,
+  children,
+  defaultExpanded = true,
+}: CollapsibleSectionProps) {
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+
+  return (
+    <section className='dashboard-card'>
+      <h2 onClick={() => setIsExpanded(!isExpanded)}>
+        <span>{title}</span>
+        <button className={`collapse-toggle ${isExpanded ? '' : 'collapsed'}`}>
+          ▼
+        </button>
+      </h2>
+      <div className={`collapsible-content ${isExpanded ? '' : 'collapsed'}`}>
+        <div>{children}</div>
+      </div>
+    </section>
+  );
 }
 
 export default function TutorDashboard({
@@ -22,13 +55,18 @@ export default function TutorDashboard({
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const tutorId = params.tutor_id;
   const studentId = params.student_id;
 
   useEffect(() => {
+    document.title = 'Tutor Dashboard';
+  }, []);
+
+  useEffect(() => {
     if (!tutorId || !studentId) {
-      setError("Missing tutor_id or student_id in URL parameters");
+      setError('Missing tutor_id or student_id in URL parameters');
       setLoading(false);
       return;
     }
@@ -36,12 +74,16 @@ export default function TutorDashboard({
     async function fetchData() {
       try {
         const [latestRes, detailedRes] = await Promise.all([
-          fetch(`/api/public-reports/latest?tutor_id=${tutorId}&student_id=${studentId}`),
-          fetch(`/api/public-reports/latest/detailed?tutor_id=${tutorId}&student_id=${studentId}`),
+          fetch(
+            `${API_ENDPOINTS.LATEST_REPORT}?tutor_id=${tutorId}&student_id=${studentId}`,
+          ),
+          fetch(
+            `${API_ENDPOINTS.DETAILED_REPORT}?tutor_id=${tutorId}&student_id=${studentId}`,
+          ),
         ]);
 
         if (!latestRes.ok || !detailedRes.ok) {
-          throw new Error("Failed to fetch reports");
+          throw new Error('Failed to fetch reports');
         }
 
         const latest = await latestRes.json();
@@ -49,7 +91,7 @@ export default function TutorDashboard({
 
         setData({ latest, detailed });
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Unknown error");
+        setError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
         setLoading(false);
       }
@@ -60,19 +102,19 @@ export default function TutorDashboard({
 
   if (loading) {
     return (
-      <main className="dashboard-container">
-        <div className="loading">Loading dashboard...</div>
+      <main className='dashboard-container'>
+        <div className='loading'>Loading dashboard...</div>
       </main>
     );
   }
 
   if (error || !data) {
     return (
-      <main className="dashboard-container">
-        <div className="error-card">
+      <main className='dashboard-container'>
+        <div className='error-card'>
           <h2>Error</h2>
-          <p>{error || "No data available"}</p>
-          <p className="hint">
+          <p>{error || 'No data available'}</p>
+          <p className='hint'>
             Try: /dashboard?tutor_id=2025-t27049&student_id=2025-s12123
           </p>
         </div>
@@ -81,196 +123,214 @@ export default function TutorDashboard({
   }
 
   const lastSession = data.detailed.sessions[0];
-  const developingSkills = data.latest.sub_skills.filter(
-    (s) => s.status === "developing"
+
+  // Derive session focus using helper function
+  const { skillsToReinforce, newSkill } = deriveSessionFocus(
+    data.latest.sub_skills,
   );
-  const notAssessedSkills = data.latest.sub_skills.filter(
-    (s) => s.status === "not_assessed"
-  );
-
-  // Select 2 developing skills
-  const skillsToReinforce = developingSkills.slice(0, 2);
-
-  // Select 1 new skill (lowest ID from not_assessed)
-  const newSkill = notAssessedSkills.sort((a, b) =>
-    a.id.localeCompare(b.id)
-  )[0];
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
-
-  // Get student name from detailed report (assuming we'll add it)
-  // For now, extract from IDs
-  const studentName = studentId?.split("-")[1] || "Student";
-  const gradeLevel = data.latest.cluster.grade;
 
   return (
-    <main className="dashboard-container">
-      <header className="dashboard-header">
+    <main className='dashboard-container'>
+      <header className='dashboard-header'>
         <h1>Tutor Dashboard</h1>
-        <p className="dashboard-subtitle">Quick prep for your next session</p>
       </header>
 
-      {/* Student Info */}
-      <section className="dashboard-card student-info">
-        <h2>Student Information</h2>
-        <div className="info-grid">
-          <div className="info-item">
-            <label>Name</label>
-            <p>Mia Rivera</p>
-          </div>
-          <div className="info-item">
-            <label>Grade</label>
-            <p>Grade {gradeLevel}</p>
-          </div>
-          <div className="info-item">
-            <label>Focus Area</label>
-            <p>{data.latest.cluster.cluster}</p>
-          </div>
-        </div>
-      </section>
+      <div className='dashboard-layout'>
+        {/* Sidebar */}
+        <aside
+          className={`dashboard-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}
+        >
+          <button
+            className='sidebar-toggle'
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            aria-label={
+              sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+            }
+          >
+            {sidebarCollapsed ? '▶' : '◀'}
+          </button>
 
-      {/* Last Session Recap */}
-      <section className="dashboard-card session-recap">
-        <h2>Last Session Recap</h2>
-        <p className="session-date">{formatDate(lastSession.session_date)}</p>
-
-        {/* Problem Time Tracking */}
-        {lastSession.problem_time_tracking && (
-          <div className="problem-list">
-            <h3>Problems Covered</h3>
-            {lastSession.problem_time_tracking.map((problem) => (
-              <div
-                key={problem.problem_id}
-                className={`problem-item ${problem.struggled ? "struggled" : ""}`}
-              >
-                <div className="problem-header">
-                  <span className="problem-prompt">{problem.problem_prompt}</span>
-                  <span className="problem-time">{formatTime(problem.time_seconds)}</span>
+          <div className='sidebar-content'>
+            {/* Student Info */}
+            <section className='dashboard-card student-info'>
+              <h2>Student Information</h2>
+              <div className='info-grid'>
+                <div className='info-item'>
+                  <label>Name</label>
+                  <p>{data.latest.student_profile.student_name}</p>
                 </div>
-                {problem.struggled && <span className="struggle-badge">⚠️ Struggled</span>}
+                <div className='info-item'>
+                  <label>Grade</label>
+                  <p>{data.latest.student_profile.grade_level}</p>
+                </div>
+                <div className='info-item'>
+                  <label>Focus Area</label>
+                  <p>{data.latest.cluster.cluster}</p>
+                </div>
               </div>
-            ))}
-          </div>
-        )}
+            </section>
 
-        {/* Struggle Insights */}
-        {lastSession.struggle_insights && lastSession.struggle_insights.length > 0 && (
-          <div className="insights-section">
-            <h3>Key Observations</h3>
-            {lastSession.struggle_insights.map((insight, idx) => (
-              <div key={idx} className="insight-item">
-                <span className="insight-timestamp">{insight.timestamp}</span>
-                <p className="insight-text">{insight.insight}</p>
+            {/* Current Curriculum */}
+            <section className='curriculum-section'>
+              <h2>Current Curriculum</h2>
+              <div className='curriculum-list'>
+                {data.latest.sub_skills.map((skill: SubSkillSnapshot) => {
+                  // Calculate progress percentage based on evidence threshold
+                  const progress = Math.min(
+                    (skill.evidence_count / EVIDENCE_THRESHOLD) * 100,
+                    100,
+                  );
+
+                  return (
+                    <div key={skill.id} className='curriculum-item'>
+                      <div className='curriculum-item-content'>
+                        <span className='curriculum-item-name'>
+                          {skill.name}
+                        </span>
+                        <span
+                          className={`curriculum-status-badge status-${skill.status}`}
+                        >
+                          {skill.status.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <div
+                        className='curriculum-progress-bar'
+                        style={{
+                          width: `${progress}%`,
+                        }}
+                      />
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+            </section>
           </div>
-        )}
-      </section>
+        </aside>
 
-      {/* Next Session Lesson Plan */}
-      <section className="dashboard-card lesson-plan">
-        <h2>Next Session Lesson Plan</h2>
+        {/* Main Content */}
+        <div className='dashboard-main'>
+          {/* Lesson Plan */}
+          <section className='dashboard-card'>
+            <h2>Lesson Plan</h2>
 
-        {skillsToReinforce.length > 0 && (
-          <div className="plan-section">
-            <h3>🔄 Skills to Reinforce ({skillsToReinforce.length})</h3>
-            {skillsToReinforce.map((skill) => (
-              <SkillCard
-                key={skill.id}
-                skill={skill}
-                curriculum={data.detailed.curriculum}
-                type="developing"
-              />
-            ))}
-          </div>
-        )}
+            {/* Student Learning Insight */}
+            {lastSession.learning_profile && (
+              <CollapsibleSection
+                title='Student Learning Insight'
+                defaultExpanded={true}
+              >
+                <div className='insight-item'>
+                  <p className='insight-text'>
+                    {lastSession.learning_profile.learning_style}
+                  </p>
+                </div>
+              </CollapsibleSection>
+            )}
 
-        {newSkill && (
-          <div className="plan-section">
-            <h3>✨ New Area to Introduce</h3>
-            <SkillCard
-              skill={newSkill}
-              curriculum={data.detailed.curriculum}
-              type="new"
-            />
-          </div>
-        )}
-      </section>
-    </main>
-  );
-}
+            {/* Lastest Session Observations */}
+            {data.detailed.curriculum.tutor_moves && (
+              <CollapsibleSection
+                title={`Latest Session Observations (${formatDate(lastSession.session_date)})`}
+                defaultExpanded={true}
+              >
+                <div className='tutor-moves'>
+                  <ul>
+                    {data.detailed.curriculum.tutor_moves.common_misconceptions.map(
+                      (misconception: string, index: number) => (
+                        <li key={index}>{misconception}</li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              </CollapsibleSection>
+            )}
 
-function SkillCard({
-  skill,
-  curriculum,
-  type,
-}: {
-  skill: SubSkillSnapshot;
-  curriculum: any;
-  type: "developing" | "new";
-}) {
-  const subSkillDetails = curriculum.sub_skills.find(
-    (s: any) => s.id === skill.id
-  );
+            {/* Recommended Strategy */}
+            {lastSession.recommended_strategy && (
+              <CollapsibleSection
+                title={`Recommended Strategy: ${lastSession.recommended_strategy.strategy_name}`}
+                defaultExpanded={true}
+              >
+                <div className='strategy-content'>
+                  <div className='strategy-item'>
+                    <strong>Strategy</strong>
+                    <p>
+                      {lastSession.recommended_strategy.strategy_description}
+                    </p>
+                  </div>
+                  <div className='strategy-item strategy-prompt'>
+                    <strong>Try Saying</strong>
+                    <p className='tutor-prompt'>
+                      "{lastSession.recommended_strategy.tutor_prompt}"
+                    </p>
+                  </div>
+                  <div className='strategy-item'>
+                    <strong>Why It Works</strong>
+                    <p>{lastSession.recommended_strategy.why_it_works}</p>
+                  </div>
+                </div>
 
-  return (
-    <div className={`skill-card skill-card--${type}`}>
-      <div className="skill-header">
-        <h4>{skill.name}</h4>
-        <span className={`status-badge status-${skill.status}`}>
-          {skill.status.replace("_", " ")}
-        </span>
+                {/* Practice Problems */}
+                {lastSession.recommended_strategy.practice_problems &&
+                  lastSession.recommended_strategy.practice_problems.length >
+                    0 && (
+                    <div className='practice-problems'>
+                      <h4>Practice Problems</h4>
+                      {lastSession.recommended_strategy.practice_problems.map(
+                        (problem, idx) => (
+                          <div key={idx} className='practice-problem-item'>
+                            <div className='problem-label'>
+                              Problem {idx + 1}
+                            </div>
+                            <p className='problem-text'>{problem.problem}</p>
+                            <div className='problem-answer'>
+                              <strong>Answer:</strong> {problem.correct_answer}
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  )}
+              </CollapsibleSection>
+            )}
+
+            {/* Session Focus Skills */}
+            <CollapsibleSection title='Session Focus' defaultExpanded={true}>
+              {skillsToReinforce.length > 0 && (
+                <div className='focus-skills'>
+                  <div className='focus-label'>
+                    <RefreshCcw
+                      size={16}
+                      style={{ display: 'inline', marginRight: '0.5rem' }}
+                    />
+                    Skills to Reinforce
+                  </div>
+                  {skillsToReinforce.map(skill => (
+                    <TutorCheatSheet
+                      key={skill.id}
+                      skill={skill}
+                      mode='reinforce'
+                    />
+                  ))}
+                </div>
+              )}
+
+              {newSkill && (
+                <div className='focus-skills'>
+                  <div className='focus-label'>
+                    <Sparkles
+                      size={16}
+                      style={{ display: 'inline', marginRight: '0.5rem' }}
+                    />
+                    New Area to Introduce
+                  </div>
+                  <TutorCheatSheet skill={newSkill} mode='introduce' />
+                </div>
+              )}
+            </CollapsibleSection>
+          </section>
+        </div>
       </div>
-      {subSkillDetails && (
-        <p className="skill-description">{subSkillDetails.description}</p>
-      )}
-
-      {/* Tutor Moves */}
-      {type === "developing" && curriculum.tutor_moves && (
-        <div className="tutor-moves">
-          <div className="move-section">
-            <strong>Questions to ask:</strong>
-            <ul>
-              {curriculum.tutor_moves.questions_to_ask.slice(0, 2).map((q: string, i: number) => (
-                <li key={i}>{q}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="move-section">
-            <strong>Scaffolds:</strong>
-            <ul>
-              {curriculum.tutor_moves.scaffolds.slice(0, 2).map((s: string, i: number) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-
-      {type === "new" && curriculum.tutor_moves && (
-        <div className="tutor-moves">
-          <div className="move-section">
-            <strong>Common misconceptions:</strong>
-            <ul>
-              {curriculum.tutor_moves.common_misconceptions.map((m: string, i: number) => (
-                <li key={i}>{m}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-    </div>
+    </main>
   );
 }

@@ -83,19 +83,25 @@ export interface LatestMasteryReport {
   created_at: string;
   cluster: PriorityCluster;
   sub_skills: SubSkillSnapshot[];
+  student_profile: StudentProfile;
+  tutor_profile: TutorProfile;
 }
 
-export interface ProblemTimeTracking {
-  problem_id: string;
-  problem_prompt: string;
-  time_seconds: number;
-  struggled: boolean;
+export interface StudentLearningProfile {
+  learning_style: string;
 }
 
-export interface StruggleInsight {
-  problem_id: string;
-  insight: string;
-  timestamp: string;
+export interface PracticeProblem {
+  problem: string;
+  correct_answer: string;
+}
+
+export interface RecommendedStrategy {
+  strategy_name: string;
+  strategy_description: string;
+  tutor_prompt: string;
+  why_it_works: string;
+  practice_problems: PracticeProblem[];
 }
 
 export interface DetailedMasterySession {
@@ -103,8 +109,8 @@ export interface DetailedMasterySession {
   session_date: string;
   transcript: string;
   evidence_by_sub_skill: EvidenceBySubSkill[];
-  problem_time_tracking?: ProblemTimeTracking[];
-  struggle_insights?: StruggleInsight[];
+  learning_profile?: StudentLearningProfile;
+  recommended_strategy?: RecommendedStrategy;
 }
 
 export interface DetailedMasteryReport {
@@ -117,6 +123,8 @@ export interface DetailedMasteryReport {
   cluster: PriorityCluster;
   curriculum: CurriculumReference;
   sessions: DetailedMasterySession[];
+  student_profile: StudentProfile;
+  tutor_profile: TutorProfile;
 }
 
 export interface GenerateMasteryRequest {

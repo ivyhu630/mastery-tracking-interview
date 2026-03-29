@@ -80,6 +80,15 @@ export default function Home() {
           sample problems, tutor guidance, and starter report routes tied to the same tutor,
           student, and session.
         </p>
+
+        <div style={{ marginTop: '1.5rem' }}>
+          <a
+            href={`/dashboard?tutor_id=${tutor.tutor_id}&student_id=${student.student_id}`}
+            className="dashboard-link"
+          >
+            View Tutor Dashboard →
+          </a>
+        </div>
       </section>
 
       <section className="docs-grid">
