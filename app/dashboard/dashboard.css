@@ -1,0 +1,343 @@
+.dashboard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.dashboard-header {
+  margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 0.5rem 0;
+}
+
+.dashboard-subtitle {
+  color: #6b7280;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.dashboard-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+}
+
+.dashboard-card h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #6B5CE7;
+  margin: 0 0 1rem 0;
+}
+
+.dashboard-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+  margin: 1.5rem 0 0.75rem 0;
+}
+
+/* Student Info */
+.student-info {
+  background: linear-gradient(135deg, #f8f7ff 0%, #fff 100%);
+  border-left: 4px solid #6B5CE7;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.info-item label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.info-item p {
+  font-size: 1rem;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+/* Session Recap */
+.session-recap {
+  background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
+  border-left: 4px solid #fb923c;
+}
+
+.session-date {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: -0.5rem 0 1rem 0;
+}
+
+.problem-list {
+  margin-top: 1.5rem;
+}
+
+.problem-item {
+  padding: 1rem;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s;
+}
+
+.problem-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.problem-item.struggled {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.problem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.problem-prompt {
+  font-weight: 500;
+  color: #1a1a2e;
+  flex: 1;
+}
+
+.problem-time {
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.struggle-badge {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+/* Insights */
+.insights-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.insight-item {
+  padding: 1rem;
+  background: #f9fafb;
+  border-left: 3px solid #6B5CE7;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.insight-timestamp {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6B5CE7;
+  background: #ede9fe;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.insight-text {
+  font-size: 0.875rem;
+  color: #374151;
+  margin: 0.5rem 0 0 0;
+  line-height: 1.5;
+}
+
+/* Lesson Plan */
+.lesson-plan {
+  background: linear-gradient(135deg, #f0fdf4 0%, #fff 100%);
+  border-left: 4px solid #22c55e;
+}
+
+.plan-section {
+  margin-top: 1.5rem;
+}
+
+.plan-section:first-child {
+  margin-top: 0;
+}
+
+.skill-card {
+  padding: 1.25rem;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  border: 1px solid #e5e7eb;
+}
+
+.skill-card--developing {
+  border-left: 4px solid #f59e0b;
+}
+
+.skill-card--new {
+  border-left: 4px solid #22c55e;
+}
+
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.skill-header h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin: 0;
+  flex: 1;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.status-developing {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-not_assessed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-secure {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.skill-description {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0 0 1rem 0;
+  line-height: 1.5;
+}
+
+/* Tutor Moves */
+.tutor-moves {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.move-section {
+  margin-bottom: 1rem;
+}
+
+.move-section:last-child {
+  margin-bottom: 0;
+}
+
+.move-section strong {
+  display: block;
+  font-size: 0.875rem;
+  color: #6B5CE7;
+  margin-bottom: 0.5rem;
+}
+
+.move-section ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.move-section li {
+  font-size: 0.875rem;
+  color: #4b5563;
+  line-height: 1.6;
+  margin-bottom: 0.25rem;
+}
+
+/* Loading and Error States */
+.loading,
+.error-card {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.loading {
+  color: #6b7280;
+  font-size: 1.125rem;
+}
+
+.error-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #fca5a5;
+}
+
+.error-card h2 {
+  color: #dc2626;
+  margin: 0 0 1rem 0;
+}
+
+.error-card p {
+  color: #6b7280;
+  margin: 0.5rem 0;
+}
+
+.error-card .hint {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 1rem;
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .problem-header {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .skill-header {
+    flex-direction: column;
+  }
+}

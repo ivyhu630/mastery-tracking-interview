@@ -6,6 +6,8 @@ import type {
   LatestMasteryReport,
   SessionRecord,
   SubSkillSnapshot,
+  ProblemTimeTracking,
+  StruggleInsight,
 } from "@/lib/types";
 
 function makeEvidence(id: string, selected_text: string, note: string): EvidenceQuote {
@@ -63,6 +65,51 @@ function buildSubSkillSnapshots(
   });
 }
 
+// TODO: Replace with AI analysis - this will parse session transcript and identify:
+// - Time spent on each problem (from timestamps)
+// - Whether student struggled (misconceptions, multiple attempts, scaffolding needed)
+function buildMockProblemTimeTracking(): ProblemTimeTracking[] {
+  return [
+    {
+      problem_id: "p1",
+      problem_prompt: "47 + 36 = ?",
+      time_seconds: 76,
+      struggled: true,
+    },
+    {
+      problem_id: "p2",
+      problem_prompt: "34 + 25",
+      time_seconds: 13,
+      struggled: false,
+    },
+    {
+      problem_id: "p3",
+      problem_prompt: "A student has 47 stickers and gets 36 more. How many now?",
+      time_seconds: 30,
+      struggled: false,
+    },
+  ];
+}
+
+// TODO: Replace with AI analysis - this will generate insights about where student struggled:
+// - Key misconceptions identified
+// - Breakthrough moments
+// - Areas needing reinforcement
+function buildMockStruggleInsights(): StruggleInsight[] {
+  return [
+    {
+      problem_id: "p1",
+      insight: "Initially concatenated digits (713) instead of using place value. Needed scaffolding to break numbers into tens and ones.",
+      timestamp: "00:11",
+    },
+    {
+      problem_id: "p1",
+      insight: "Successfully corrected to 83 after guided decomposition. Shows understanding when structure is provided.",
+      timestamp: "01:20",
+    },
+  ];
+}
+
 export function generateMasteryReport(session: SessionRecord): {
   summary: LatestMasteryReport;
   detailed: DetailedMasteryReport;
@@ -99,6 +146,8 @@ export function generateMasteryReport(session: SessionRecord): {
         session_date: session.session_date,
         transcript: session.transcript,
         evidence_by_sub_skill: evidenceBySubSkill,
+        problem_time_tracking: buildMockProblemTimeTracking(),
+        struggle_insights: buildMockStruggleInsights(),
       },
     ],
   };

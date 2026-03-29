@@ -85,11 +85,26 @@ export interface LatestMasteryReport {
   sub_skills: SubSkillSnapshot[];
 }
 
+export interface ProblemTimeTracking {
+  problem_id: string;
+  problem_prompt: string;
+  time_seconds: number;
+  struggled: boolean;
+}
+
+export interface StruggleInsight {
+  problem_id: string;
+  insight: string;
+  timestamp: string;
+}
+
 export interface DetailedMasterySession {
   session_id: string;
   session_date: string;
   transcript: string;
   evidence_by_sub_skill: EvidenceBySubSkill[];
+  problem_time_tracking?: ProblemTimeTracking[];
+  struggle_insights?: StruggleInsight[];
 }
 
 export interface DetailedMasteryReport {
